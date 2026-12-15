@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05070c">
+  <meta name="description" content="Join the Nexus Coding Club for a free, beginner-first Data and Machine Learning workshop. Learn data analysis, visualization, and core machine learning through hands-on practice.">
+  <meta property="og:title" content="Data &amp; Machine Learning | Nexus Coding Club">
+  <meta property="og:description" content="Turn raw data into intelligent models in a free, hands-on workshop from Nexus Coding Club.">
+  <title>Data &amp; Machine Learning Workshop | NEXUS Coding Club</title>
+  <link rel="icon" href="../../../asset/NEXUS%20Icon.png">
+  <link rel="stylesheet" href="../../../styles/workshop-fop.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#ffffff', accent: '#22d3ee', dark: '#05070c',
+            light: '#e0e0e0', lighter: '#a0a0a0', card: '#111827'
+          },
+          fontFamily: { sans: ['Poppins', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --primary-bg: #05070c;
+      --secondary-bg: #090d14;
+      --card-bg: rgba(12, 17, 27, .84);
+      --primary-green: #22d3ee;
+      --dark-green: #0891b2;
+      --text-white: #f8fafc;
+      --text-gray: #aab5c5;
+      --glow-border: #67e8f9;
+      --neon-glow: #a5f3fc;
+      --gradient-green: linear-gradient(135deg, #0891b2 0%, #2563eb 100%);
+      --shadow-lg: 0 8px 32px rgba(34, 211, 238, .15);
+      --shadow-glow: 0 0 24px rgba(34, 211, 238, .22);
+      --transition: all .3s cubic-bezier(.4, 0, .2, 1);
+      scroll-behavior: smooth;
+    }
+
+    body { background: var(--primary-bg); }
+    .dm-page-shell { position: relative; z-index: 1; min-height: 100vh; }
+    .dm-hero { min-height: max(760px, 100vh); background: transparent; isolation: isolate; }
+    .dm-hero::before { display: none; }
+    .dm-hero::after {
+      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: radial-gradient(ellipse at 18% 48%, rgba(8, 145, 178, .14), transparent 48%),
+                  linear-gradient(90deg, rgba(5, 7, 12, .88), rgba(5, 7, 12, .42) 58%, rgba(5, 7, 12, .58));
+    }
+    #constellation-field { position: fixed; inset: 0; z-index: 0; width: 100vw; height: 100vh; display: block; border: 0; pointer-events: none; background: #030509; }
+    .dm-hero-content {
+      position: relative; z-index: 2; width: min(1240px, 100%); max-width: 1240px;
+      display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(340px, .92fr);
+      align-items: center; gap: clamp(2rem, 5vw, 4.5rem); text-align: left;
+    }
+    .dm-copy { max-width: 760px; margin: 0; }
+    .dm-eyebrow { color: #a5f3fc; letter-spacing: .18em; font-size: .78rem; font-weight: 700; }
+    .dm-eyebrow span { color: #64748b; padding: 0 .45rem; }
+    .dm-title { font-size: clamp(2.6rem, 5.8vw, 5.3rem); line-height: .98; letter-spacing: -.055em; margin: 1.15rem 0 1rem; }
+    .dm-subtitle { color: #cbd5e1; font-size: clamp(1.15rem, 2vw, 1.55rem); font-weight: 500; margin-bottom: 1.1rem; }
+    .dm-description { max-width: 650px; color: #aab5c5; font-size: 1.02rem; line-height: 1.8; margin: 0 0 1.8rem; }
+    .dm-actions { display: flex; align-items: center; justify-content: flex-start; gap: .85rem; flex-wrap: wrap; }
+    .dm-actions .cta-button { margin: 0; padding: .95rem 1.45rem; min-height: 54px; border-radius: 8px; font-size: .9rem; }
+    .dm-actions .dm-register { color: #05070c; background: #fff; border: 1px solid #fff; box-shadow: 0 0 24px rgba(255,255,255,.12); }
+    .dm-actions .dm-register:hover { color: #05070c; background: #cffafe; border-color: #cffafe; box-shadow: 0 0 30px rgba(34,211,238,.25); }
+    .dm-actions .dm-schedule { color: #e2e8f0; background: rgba(15,23,42,.42); border: 1px solid rgba(148,163,184,.48); backdrop-filter: blur(12px); box-shadow: none; }
+    .dm-actions .dm-schedule:hover { color: #fff; background: rgba(34,211,238,.1); border-color: #22d3ee; }
+    .dm-meta { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .7rem; margin-top: 1.65rem; }
+    .dm-meta span { padding: .42rem .72rem; border: 1px solid rgba(148,163,184,.2); border-radius: 999px; color: #cbd5e1; background: rgba(15,23,42,.45); font-size: .77rem; }
+    .dm-meta i { color: #67e8f9; margin-right: .35rem; }
+
+    .event-details-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; max-width: 1120px; margin: 0 auto; }
+    .event-detail-card { min-height: 165px; padding: 1.25rem; border: 1px solid rgba(103,232,249,.24); border-radius: 15px; background: rgba(8,13,22,.76); backdrop-filter: blur(16px); box-shadow: 0 18px 50px rgba(0,0,0,.35), 0 0 32px rgba(8,145,178,.09); }
+    .event-detail-icon { display: flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; margin-bottom: 1rem; border: 1px solid rgba(103,232,249,.22); border-radius: 11px; color: #67e8f9; background: rgba(34,211,238,.09); }
+    .event-detail-label { margin: 0 0 .35rem; color: #8291a8; font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    .event-detail-value { margin: 0; color: #f1f5f9; font-size: 1rem; font-weight: 600; line-height: 1.5; }
+    .event-detail-sub { display: block; margin-top: .35rem; color: #94a3b8; font-size: .75rem; font-weight: 400; }
+
+    .ml-symbol-panel { position: relative; display: flex; min-height: 410px; align-items: center; justify-content: center; }
+    .ml-symbol-panel::before { content: ""; position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(8,145,178,.22), rgba(37,99,235,.08) 42%, transparent 72%); filter: blur(12px); }
+    .ml-symbol-svg { position: relative; width: min(100%, 490px); height: auto; overflow: visible; filter: drop-shadow(0 22px 50px rgba(0,0,0,.4)); animation: symbol-float 7s ease-in-out infinite; }
+    .ml-symbol-orbit { transform-box: fill-box; transform-origin: center; animation: orbit-drift 34s linear infinite; }
+    .ml-symbol-node { filter: url(#node-glow); }
+    .ml-symbol-caption { position: absolute; bottom: 1rem; display: flex; align-items: center; gap: .75rem; color: #94a3b8; font-size: .68rem; font-weight: 700; letter-spacing: .2em; }
+    .ml-symbol-caption::before, .ml-symbol-caption::after { content: ""; width: 1.5rem; height: 1px; background: rgba(103,232,249,.45); }
+    @keyframes symbol-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-11px); } }
+    @keyframes orbit-drift { to { transform: rotate(360deg); } }
+
+    .section { scroll-margin-top: 88px; }
+    main > .section { background-color: rgba(5, 7, 12, .34); backdrop-filter: blur(1px); }
+    .why-section, .focus-section, .registration-cta, .how-to-register-hero { background-color: rgba(9, 13, 20, .66); }
+    .dm-page-shell > footer { position: relative; z-index: 1; background: rgba(5, 7, 12, .84) !important; backdrop-filter: blur(8px); }
+    .feature-card, .focus-card, .who-card { background: rgba(13,19,30,.82); border-color: rgba(148,163,184,.13); }
+    .feature-card:hover, .focus-card:hover, .who-card:hover { border-color: rgba(103,232,249,.62); }
+    .feature-card h3, .focus-card h3, .section-title { color: #f8fafc; }
+    .feature-icon, .focus-icon { color: #dffbff; box-shadow: 0 0 22px rgba(34,211,238,.15); }
+    .feature-card p, .focus-card p, .who-card p { color: #aab5c5; }
+    .who-card h4 { color: #f8fafc; }
+    .big-text { color: #effcff; background: linear-gradient(135deg, rgba(8,145,178,.75), rgba(37,99,235,.78)); box-shadow: 0 0 26px rgba(34,211,238,.12); }
+    .audience-callout { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.5rem; max-width: 940px; margin: 0 auto; padding: clamp(1.3rem, 4vw, 2.4rem); border: 1px solid rgba(103,232,249,.34); border-radius: 18px; background: linear-gradient(115deg, rgba(8,145,178,.14), rgba(13,19,30,.94) 42%, rgba(13,19,30,.84)); box-shadow: 0 18px 48px rgba(0,0,0,.25), 0 0 30px rgba(34,211,238,.08); }
+    .audience-icon { display: grid; place-items: center; width: 4.25rem; height: 4.25rem; border: 1px solid rgba(103,232,249,.35); border-radius: 16px; color: #a5f3fc; background: linear-gradient(145deg, rgba(34,211,238,.18), rgba(37,99,235,.16)); box-shadow: inset 0 0 18px rgba(34,211,238,.08), 0 0 24px rgba(34,211,238,.12); }
+    .audience-icon i { font-size: 1.65rem; }
+    .audience-kicker { margin: 0 0 .3rem; color: #67e8f9; font-size: .68rem; font-weight: 700; letter-spacing: .18em; }
+    .audience-heading { margin: 0 0 1rem; color: #f8fafc; font-size: clamp(1.05rem, 2vw, 1.3rem); font-weight: 600; }
+    .year-badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: 0; padding: 0; list-style: none; }
+    .year-badge { display: flex; align-items: baseline; justify-content: center; gap: .35rem; padding: .72rem .5rem; border: 1px solid rgba(103,232,249,.24); border-radius: 10px; color: #f1f5f9; background: rgba(15,23,42,.7); }
+    .year-badge strong { color: #a5f3fc; font-size: 1rem; }
+    .year-badge span { color: #aab5c5; font-size: .8rem; }
+    .laptop-rec-section { background: rgba(5,7,12,.3) !important; }
+    .laptop-rec-card { display: grid; grid-template-columns: 58px minmax(220px, 1.1fr) minmax(0, 1.6fr); align-items: center; gap: 1.25rem; max-width: 1120px; margin: 0 auto; padding: 1.25rem clamp(1.1rem, 3vw, 2rem); border: 1px solid rgba(74,222,128,.2); border-radius: 14px; background: linear-gradient(100deg, rgba(9,34,23,.82), rgba(13,19,30,.92) 55%); transition: border-color .25s ease, box-shadow .25s ease; }
+    .laptop-rec-card:hover { border-color: rgba(134,239,172,.5); box-shadow: 0 12px 34px rgba(34,197,94,.1); }
+    .laptop-symbol-stage { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 12px; background: linear-gradient(135deg, #14532d, #4ade80); box-shadow: 0 0 22px rgba(74,222,128,.18); }
+    .laptop-symbol-button { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; color: #ecfdf5; background: transparent; cursor: pointer; }
+    .laptop-symbol-button:focus-visible { outline: 2px solid #bbf7d0; outline-offset: -5px; }
+    .laptop-symbol-tilt { display: grid; place-items: center; transition: transform .25s ease, filter .25s ease; }
+    .laptop-symbol-button:hover .laptop-symbol-tilt, .laptop-symbol-button.is-highlighted .laptop-symbol-tilt { transform: scale(1.12); filter: drop-shadow(0 0 10px rgba(236,253,245,.6)); }
+    .laptop-standard-icon { font-size: 1.65rem; line-height: 1; color: #f0fdf4; }
+    .laptop-card-copy { min-width: 0; }
+    .laptop-card-title { margin: 0 0 .25rem; color: #f8fafc; font-size: clamp(1.05rem, 2vw, 1.35rem); line-height: 1.35; }
+    .laptop-card-title .recommended { color: #86efac; font-size: .78em; }
+    .laptop-subtitle { margin: 0; color: #aab5c5; font-size: .9rem; }
+    .laptop-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+    .laptop-point { display: flex; align-items: center; gap: .55rem; min-height: 54px; padding: .65rem .75rem; border: 1px solid rgba(74,222,128,.15); border-radius: 9px; color: #dbe5e1; background: rgba(34,197,94,.055); font-size: .78rem; line-height: 1.4; transition: background .2s ease, border-color .2s ease; }
+    .laptop-point:hover { border-color: rgba(134,239,172,.42); background: rgba(34,197,94,.1); }
+    .laptop-point i { flex: 0 0 auto; color: #86efac; font-size: .85rem; }
+    @media (max-width: 850px) { .laptop-rec-card { grid-template-columns: 58px minmax(0, 1fr); } .laptop-points { grid-column: 1 / -1; } }
+    @media (max-width: 560px) { .laptop-rec-card { grid-template-columns: 48px minmax(0, 1fr); gap: .9rem; padding: 1rem; } .laptop-symbol-stage { width: 48px; height: 48px; } .laptop-standard-icon { font-size: 1.4rem; } .laptop-card-title .recommended { display: block; } .laptop-points { grid-template-columns: 1fr; } .laptop-point { min-height: 0; } }
+    .how-to-register-section { padding: clamp(4rem, 8vw, 7rem) 0; background: rgba(5,7,12,.34) !important; }
+    .dm-register-steps-card { max-width: 1620px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 3rem); }
+    .dm-register-kicker { margin: 0 0 1rem; color: #67e8f9; font-size: .9rem; font-weight: 800; letter-spacing: .16em; }
+    .dm-register-steps-card h2 { margin: 0 0 clamp(2.4rem, 5vw, 4rem); color: #f4f6fb; font-size: clamp(3rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -.055em; line-height: 1; }
+    .dm-register-steps-card h2 span { color: #22d3ee; }
+    .dm-register-steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(1rem, 2vw, 1.25rem); }
+    .dm-register-step { display: flex; flex-direction: column; min-height: 260px; padding: clamp(1.75rem, 3vw, 2.5rem); border: 1px solid rgba(103,232,249,.32); border-radius: 20px; background: linear-gradient(145deg, rgba(15,48,70,.88), rgba(8,23,37,.98)); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+    .dm-register-step:hover { transform: translateY(-4px); border-color: #67e8f9; background: linear-gradient(145deg, rgba(18,62,82,.94), rgba(8,23,37,.99)); }
+    .dm-register-step-number { margin-bottom: clamp(2rem, 4vw, 3rem); color: #67e8f9; font-size: .95rem; font-weight: 800; }
+    .dm-register-step p { max-width: 360px; margin: 0; color: #f1f4fb; font-size: clamp(1.25rem, 2.1vw, 1.7rem); line-height: 1.28; }
+    .dm-register-note { margin: 1.8rem 0 0; color: #9aa6b7; font-size: clamp(.95rem, 1.5vw, 1.1rem); line-height: 1.6; }
+    @media (max-width: 760px) { .dm-register-steps { grid-template-columns: 1fr; } .dm-register-step { min-height: 180px; } .dm-register-step-number { margin-bottom: 2rem; } }
+    .dm-guides-section { padding: clamp(4rem, 8vw, 7rem) 0; background: rgba(5,7,12,.34) !important; }
+    .dm-guides-wrap { max-width: 1620px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 3rem); }
+    .dm-guides-kicker { margin: 0 0 1rem; color: #67e8f9; font-size: .9rem; font-weight: 800; letter-spacing: .16em; }
+    .dm-guides-title { max-width: 940px; margin: 0 0 clamp(2.4rem, 5vw, 4rem); color: #f4f6fb; font-size: clamp(2.8rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -.055em; line-height: 1; }
+    .dm-guides-title span { color: #22d3ee; }
+    .dm-guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(1rem, 2vw, 1.25rem); }
+    .dm-guide-card { display: flex; flex-direction: column; align-items: flex-start; min-height: 270px; padding: clamp(1.5rem, 2.5vw, 2rem); border: 1px solid rgba(103,232,249,.32); border-radius: 20px; color: #f1f5f9; background: linear-gradient(145deg, rgba(15,48,70,.88), rgba(8,23,37,.98)); transition: transform .2s ease, border-color .2s ease, background .2s ease; }
+    .dm-guide-card:hover { transform: translateY(-4px); border-color: #67e8f9; background: linear-gradient(145deg, rgba(18,62,82,.94), rgba(8,23,37,.99)); }
+    .dm-guide-icon { margin-bottom: 2.2rem; color: #67e8f9; font-size: 1.05rem; }
+    .dm-guide-card h3 { margin: 0 0 1rem; color: #f1f5f9; font-size: clamp(1.1rem, 1.8vw, 1.35rem); font-weight: 500; }
+    .dm-guide-link { display: inline-flex; align-items: center; gap: .55rem; margin-top: auto; color: #67e8f9; font-size: .84rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .dm-guide-link i { transition: transform .2s ease; }
+    .dm-guide-card:hover .dm-guide-link i { transform: translateX(4px); }
+    @media (max-width: 760px) { .dm-guide-grid { grid-template-columns: 1fr; } .dm-guide-card { min-height: 205px; } .dm-guide-icon { margin-bottom: 1.5rem; } }
+    .dm-faq-section { padding: clamp(4rem, 8vw, 7rem) 0; background: rgba(5,7,12,.34) !important; }
+    .dm-faq-wrap { max-width: 1620px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 3rem); }
+    .dm-faq-kicker { margin: 0 0 1rem; color: #67e8f9; font-size: .9rem; font-weight: 800; letter-spacing: .16em; }
+    .dm-faq-title { max-width: 940px; margin: 0 0 clamp(2.5rem, 5vw, 4rem); color: #f4f6fb; font-size: clamp(2.8rem, 6vw, 4.5rem); font-weight: 800; letter-spacing: -.055em; line-height: 1; }
+    .dm-faq-title span { display: block; color: #22d3ee; }
+    .dm-faq-list { border-top: 1px solid rgba(34,211,238,.34); }
+    .dm-faq-item { border-bottom: 1px solid rgba(34,211,238,.34); }
+    .dm-faq-item summary { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.45rem 2rem 1.45rem 0; color: #f1f5f9; cursor: pointer; font-size: clamp(1rem, 1.5vw, 1.18rem); font-weight: 700; line-height: 1.5; list-style: none; }
+    .dm-faq-item summary::-webkit-details-marker { display: none; }
+    .dm-faq-item summary::after { content: "+"; position: absolute; right: .25rem; color: #22d3ee; font-size: 1.3rem; font-weight: 500; }
+    .dm-faq-item[open] summary::after { content: "−"; }
+    .dm-faq-item summary:hover { color: #67e8f9; }
+    .dm-faq-answer { max-width: 1050px; margin: 0; padding: 0 2rem 1.45rem 0; color: #9ba7b8; font-size: clamp(.95rem, 1.35vw, 1.08rem); line-height: 1.75; }
+    @media (max-width: 560px) { .dm-faq-item summary { padding: 1.2rem 2rem 1.2rem 0; } .dm-faq-answer { padding-bottom: 1.2rem; } }
+    .module-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; max-width: 1120px; margin: 0 auto; }
+    .module-card { position: relative; padding: 1.7rem; border: 1px solid rgba(148,163,184,.16); border-radius: 15px; background: rgba(13,19,30,.88); transition: var(--transition); }
+    .module-card:hover { transform: translateY(-4px); border-color: rgba(103,232,249,.6); box-shadow: 0 12px 36px rgba(8,145,178,.12); }
+    .module-index { display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 9px; color: #a5f3fc; background: rgba(34,211,238,.1); font-weight: 700; font-size: .84rem; }
+    .module-card h3 { margin: 1rem 0 .5rem; color: #f8fafc; font-size: 1.2rem; }
+    .module-card p { margin: 0; color: #aab5c5; line-height: 1.75; }
+    .module-card ul { margin: .9rem 0 0; padding-left: 1.15rem; color: #cbd5e1; font-size: .9rem; line-height: 1.9; }
+    .module-card li::marker { color: #22d3ee; }
+    .dm-register-box { max-width: 950px; margin: 0 auto; padding: clamp(1.6rem, 5vw, 3.5rem); border: 1px solid rgba(103,232,249,.35); border-radius: 18px; background: radial-gradient(ellipse at 90% 0%, rgba(8,145,178,.15), transparent 45%), rgba(12,17,27,.92); text-align: center; box-shadow: 0 0 45px rgba(8,145,178,.09); }
+    main > .registration-cta { background: rgba(5,7,12,.3) !important; }
+    main > .registration-cta::before { background: radial-gradient(circle at 50% 50%, rgba(34,211,238,.08) 0%, transparent 70%); }
+    .dm-register-box { background: radial-gradient(ellipse at 90% 0%, rgba(8,145,178,.12), transparent 45%), rgba(12,17,27,.68); backdrop-filter: blur(14px); }
+    .dm-register-box h2 { margin: 0 0 .75rem; font-size: clamp(1.8rem, 4vw, 2.7rem); color: #f8fafc; }
+    .dm-register-box p { max-width: 670px; margin: 0 auto 1.5rem; color: #aab5c5; line-height: 1.8; }
+    .dm-register-box .cta-button { margin: 0; color: #05070c; border-color: #fff; background: #fff; }
+    .dm-register-box .cta-button:hover { background: #cffafe; border-color: #cffafe; }
+    .dm-note { margin-top: 1rem !important; margin-bottom: 0 !important; font-size: .83rem; color: #718096 !important; }
+
+    @media (max-width: 900px) {
+      .dm-hero-content { grid-template-columns: 1fr; gap: 1.5rem; text-align: center; }
+      .dm-copy { max-width: 800px; margin: 0 auto; }
+      .dm-description { margin-left: auto; margin-right: auto; }
+      .dm-actions, .dm-meta { justify-content: center; }
+      .ml-symbol-panel { min-height: 340px; }
+      .ml-symbol-svg { width: min(76vw, 390px); }
+      .dm-title { font-size: clamp(2.45rem, 6vw, 4rem); }
+      .event-details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .dm-hero { min-height: auto; padding-top: 7rem; padding-bottom: 5rem; }
+      .dm-hero-content { grid-template-columns: 1fr; gap: 2.5rem; }
+      .ml-symbol-panel { min-height: 300px; }
+      .ml-symbol-svg { width: min(82vw, 340px); }
+      .event-details-grid { width: 100%; }
+      .module-grid { grid-template-columns: 1fr; }
+      .hero-info-bar { gap: .8rem; padding: 1rem; }
+    }
+    @media (max-width: 480px) {
+      .event-details-grid { grid-template-columns: 1fr; }
+      .event-detail-card { min-height: 0; }
+      .audience-callout { grid-template-columns: 1fr; gap: 1rem; }
+      .audience-icon { width: 3.5rem; height: 3.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <iframe id="constellation-field" title="Animated Particle Drift background" aria-hidden="true" tabindex="-1" sandbox="allow-scripts"></iframe>
+  <div class="dm-page-shell">
+    <div id="navbar-placeholder"></div>
+    <div class="pt-20"></div>
+
+  <section class="hero dm-hero" id="hero" aria-labelledby="workshop-title">
+    <div class="hero-content dm-hero-content">
+      <div class="dm-copy">
+        <p class="dm-eyebrow animate-fade-in">NEXUS PRESENTS <span>//</span> FREE WORKSHOP</p>
+        <h1 class="hero-title dm-title animate-fade-in delay-1" id="workshop-title">DATA &amp;<br>MACHINE LEARNING</h1>
+        <p class="hero-subtitle dm-subtitle animate-fade-in delay-2">Turn Raw Data into Intelligent Models.</p>
+        <p class="dm-description animate-fade-in delay-2">A hands-on introduction to Data Science and Machine Learning for students ready to turn datasets into predictions. Learn data analysis, visualization, and core ML algorithms in a supportive, beginner-first environment.</p>
+        <div class="dm-actions animate-fade-in delay-3">
+          <a href="#register" class="cta-button dm-register"><span>REGISTER HERE</span></a>
+          <a href="#schedule" class="cta-button dm-schedule"><span>VIEW SCHEDULE</span></a>
+        </div>
+        <div class="dm-meta animate-fade-in delay-4" aria-label="Workshop highlights">
+          <span><i class="fa-solid fa-seedling" aria-hidden="true"></i>Beginner first</span>
+          <span><i class="fa-solid fa-laptop-code" aria-hidden="true"></i>Hands-on</span>
+        </div>
+      </div>
+      <aside class="ml-symbol-panel animate-fade-in delay-2" aria-label="Three-dimensional machine learning brain symbol">
+        <svg class="ml-symbol-svg" viewBox="0 0 500 440" role="img" aria-labelledby="ml-symbol-title ml-symbol-description">
+          <title id="ml-symbol-title">Anatomical 3D brain for machine learning</title>
+          <desc id="ml-symbol-description">A shaded side-view human brain with rounded lobes, detailed folds, a cerebellum, and a brain stem, accented by cyan neural connections.</desc>
+          <defs>
+            <linearGradient id="brain-face" x1=".12" y1=".08" x2=".82" y2=".94"><stop offset="0" stop-color="#d9f8ff"/><stop offset=".2" stop-color="#66cde6"/><stop offset=".48" stop-color="#287eae"/><stop offset=".78" stop-color="#17466f"/><stop offset="1" stop-color="#0b1c37"/></linearGradient>
+            <linearGradient id="brain-depth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b82f6"/><stop offset=".55" stop-color="#164e83"/><stop offset="1" stop-color="#08152b"/></linearGradient>
+            <linearGradient id="brain-fold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0fbff" stop-opacity=".78"/><stop offset=".45" stop-color="#67e8f9" stop-opacity=".72"/><stop offset="1" stop-color="#153c69" stop-opacity=".82"/></linearGradient>
+            <radialGradient id="brain-core"><stop offset="0" stop-color="#cffafe" stop-opacity=".85"/><stop offset=".35" stop-color="#22d3ee" stop-opacity=".22"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient>
+            <filter id="node-glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <filter id="brain-shadow" x="-35%" y="-35%" width="180%" height="190%"><feGaussianBlur in="SourceAlpha" stdDeviation="10" result="blur"/><feOffset dy="13" result="offset"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            <path id="brain-shape" d="M103 210 C91 193 101 169 119 160 C112 139 129 119 150 119 C154 97 180 87 200 99 C216 78 246 79 263 96 C282 81 311 89 320 109 C345 104 368 121 366 145 C390 153 402 178 390 198 C408 214 401 241 381 252 C379 274 358 290 336 282 C322 301 294 306 274 293 C254 309 226 301 215 285 C191 294 165 280 162 258 C140 260 121 243 126 224 C116 222 108 217 103 210Z"/>
+            <clipPath id="brain-clip"><use href="#brain-shape"/></clipPath>
+          </defs>
+
+          <g class="ml-symbol-orbit" fill="none" stroke="#38bdf8" stroke-opacity=".32">
+            <ellipse cx="250" cy="220" rx="205" ry="83" transform="rotate(-25 250 220)" stroke-dasharray="3 10"/>
+            <ellipse cx="250" cy="220" rx="177" ry="112" transform="rotate(32 250 220)" stroke-opacity=".18"/>
+          </g>
+          <g class="ml-symbol-node">
+            <path d="M55 157 C55 144 77 134 104 134 C131 134 153 144 153 157 L153 266 C153 280 131 290 104 290 C77 290 55 280 55 266Z" fill="url(#brain-depth)" stroke="#67e8f9" stroke-opacity=".72" stroke-width="2"/>
+            <ellipse cx="104" cy="157" rx="49" ry="17" fill="#1d5b85" stroke="#a5f3fc" stroke-width="2"/>
+            <path d="M56 193 C58 207 79 217 104 217 C129 217 150 207 152 193 M56 229 C58 243 79 253 104 253 C129 253 150 243 152 229 M56 265 C59 279 80 287 104 287 C128 287 149 279 152 265" fill="none" stroke="#67e8f9" stroke-opacity=".78" stroke-width="2"/>
+            <path d="M73 158 C79 151 91 148 104 148 C117 148 129 151 135 158" fill="none" stroke="#e0fbff" stroke-opacity=".66" stroke-width="2"/>
+            <circle cx="75" cy="193" r="3" fill="#cffafe"/><circle cx="75" cy="229" r="3" fill="#cffafe"/><circle cx="75" cy="265" r="3" fill="#cffafe"/>
+          </g>
+          <g fill="none" stroke="#67e8f9" stroke-width="1.7" stroke-linecap="round">
+            <path d="M151 212 C163 198 172 198 184 212" stroke-opacity=".75" stroke-dasharray="3 5"/>
+            <path d="M178 205 185 212 176 216" stroke-opacity=".9"/>
+          </g>
+          <text x="76" y="316" fill="#bae6fd" font-family="monospace" font-size="10" letter-spacing="2" opacity=".78">DATASET</text>
+
+          <g transform="translate(77 0) scale(.82 1)">
+          <ellipse cx="255" cy="350" rx="125" ry="21" fill="#020711" opacity=".72"/>
+          <g filter="url(#brain-shadow)">
+            <use href="#brain-shape" transform="translate(13 14)" fill="#08152b" stroke="#1d4ed8" stroke-opacity=".6" stroke-width="3"/>
+            <use href="#brain-shape" fill="url(#brain-face)" stroke="url(#brain-fold)" stroke-width="2.4"/>
+            <g clip-path="url(#brain-clip)" fill="none" stroke="url(#brain-fold)" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M110 150 C126 132 145 139 144 157 C142 174 124 180 126 197 C128 211 149 215 156 201 C164 184 149 171 160 156 C174 138 197 143 198 161 C199 177 183 183 184 197 C185 211 203 217 213 205 C226 189 208 175 215 157 C221 140 242 137 250 151" stroke-width="5" opacity=".75"/>
+              <path d="M128 221 C145 207 164 215 163 232 C161 249 146 255 153 271 C160 286 179 285 187 271 C196 256 180 244 190 230 C201 215 222 220 224 238 C226 254 211 261 218 276 C225 291 244 292 251 278" stroke-width="5" opacity=".7"/>
+              <path d="M253 151 C264 135 285 139 288 156 C291 173 275 181 283 197 C290 212 309 210 315 195 C321 180 306 170 313 154 C322 136 344 135 352 152 C360 168 344 179 350 194 C356 210 376 211 385 197" stroke-width="5" opacity=".72"/>
+              <path d="M254 218 C265 202 285 207 286 225 C287 242 272 250 280 266 C288 281 307 278 314 263 C322 247 306 238 316 223 C326 208 347 214 349 232 C351 248 337 256 344 271 C349 282 360 286 371 279" stroke-width="5" opacity=".7"/>
+              <path d="M158 124 C171 115 185 118 191 130 M205 110 C215 99 231 102 237 113 M267 115 C277 102 292 103 301 115 M329 125 C342 116 356 121 361 133" stroke="#effcff" stroke-opacity=".5" stroke-width="2.4"/>
+            </g>
+            <path d="M239 286 C239 304 231 317 228 333 C228 344 238 350 250 348 C262 350 272 344 272 333 C269 317 261 304 261 286Z" fill="url(#brain-depth)" stroke="#67e8f9" stroke-opacity=".65" stroke-width="2"/>
+            <path d="M327 276 C339 263 359 264 371 276 C382 286 377 303 365 311 C352 319 334 314 325 303 C317 294 319 284 327 276Z" fill="url(#brain-depth)" stroke="#67e8f9" stroke-opacity=".65" stroke-width="2"/>
+            <path d="M329 281 C341 291 358 289 372 282 M325 292 C340 303 357 301 376 293 M331 304 C343 311 356 309 366 305" fill="none" stroke="#a5f3fc" stroke-opacity=".56" stroke-width="2" stroke-linecap="round"/>
+            <path d="M135 164 C153 146 174 151 181 166 M145 243 C160 229 176 233 183 247 M300 159 C318 142 337 148 343 164 M304 245 C323 229 341 235 347 251" fill="none" stroke="#ecfeff" stroke-opacity=".42" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+
+          <g fill="none" stroke="#67e8f9" stroke-opacity=".78" stroke-width="1.4">
+            <path d="M151 157 183 177 214 158 250 185 286 156 320 178 351 155"/>
+            <path d="M163 233 194 250 224 236 250 254 281 226 315 249 344 232"/>
+            <path d="M214 158 224 236M286 156 281 226M250 185 250 254"/>
+          </g>
+          <g class="ml-symbol-node" fill="#ecfeff" stroke="#67e8f9" stroke-width="2">
+            <circle cx="151" cy="157" r="4.5"/><circle cx="183" cy="177" r="4"/><circle cx="214" cy="158" r="5"/>
+            <circle cx="286" cy="156" r="5"/><circle cx="320" cy="178" r="4"/><circle cx="351" cy="155" r="4.5"/>
+            <circle cx="163" cy="233" r="4"/><circle cx="194" cy="250" r="4.5"/><circle cx="224" cy="236" r="4"/>
+            <circle cx="281" cy="226" r="4.5"/><circle cx="315" cy="249" r="4"/><circle cx="344" cy="232" r="4"/>
+          </g>
+          <circle cx="250" cy="211" r="37" fill="url(#brain-core)"/>
+          <circle cx="250" cy="211" r="5" fill="#ecfeff" filter="url(#node-glow)"/>
+          <text x="211" y="393" fill="#bae6fd" font-family="monospace" font-size="10" letter-spacing="2" opacity=".72">NEURAL BRAIN</text>
+          </g>
+        </svg>
+        <div class="ml-symbol-caption" aria-hidden="true">DATA <span>→</span> ML BRAIN</div>
+      </aside>
+    </div>
+    <div class="scroll-indicator" aria-hidden="true"><i class="fas fa-chevron-down"></i></div>
+  </section>
+
+  <main>
+    <section class="section why-section" id="overview">
+      <div class="container">
+        <p class="dm-eyebrow" style="text-align:center">WORKSHOP OVERVIEW</p>
+        <h2 class="section-title">Date, time, venue &amp; entry</h2>
+        <div class="event-details-grid" aria-label="Workshop details">
+          <article class="event-detail-card">
+            <div class="event-detail-icon"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></div>
+            <p class="event-detail-label">Dates</p>
+            <p class="event-detail-value">21–23 December 2026</p>
+          </article>
+          <article class="event-detail-card">
+            <div class="event-detail-icon"><i class="fa-solid fa-clock" aria-hidden="true"></i></div>
+            <p class="event-detail-label">Time</p>
+            <p class="event-detail-value">10:00 AM–4:00 PM<span class="event-detail-sub">Each day</span></p>
+          </article>
+          <article class="event-detail-card">
+            <div class="event-detail-icon"><i class="fa-solid fa-location-dot" aria-hidden="true"></i></div>
+            <p class="event-detail-label">Venue</p>
+            <p class="event-detail-value">SCET Campus<span class="event-detail-sub">Room details shared with registrants</span></p>
+          </article>
+          <article class="event-detail-card">
+            <div class="event-detail-icon"><i class="fa-solid fa-ticket" aria-hidden="true"></i></div>
+            <p class="event-detail-label">Entry</p>
+            <p class="event-detail-value">Free</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="schedule">
+      <div class="container">
+        <p class="dm-eyebrow" style="text-align:center">SESSION SCHEDULE / MODULES</p>
+        <h2 class="section-title">A practical learning path</h2>
+        <div class="module-grid">
+          <article class="module-card">
+            <span class="module-index">01</span>
+            <h3>Data Wrangling &amp; EDA</h3>
+            <p>Get a dataset ready to answer questions.</p>
+            <ul><li>Rows, columns, and data types</li><li>Missing values and simple cleaning</li><li>Summary statistics and visual exploration</li></ul>
+          </article>
+          <article class="module-card">
+            <span class="module-index">02</span>
+            <h3>Supervised Learning</h3>
+            <p>See how examples teach a model to make predictions.</p>
+            <ul><li>Features, labels, and target variables</li><li>Classification and regression basics</li><li>Training a first scikit-learn model</li></ul>
+          </article>
+          <article class="module-card">
+            <span class="module-index">03</span>
+            <h3>Model Evaluation</h3>
+            <p>Check whether a model performs well on data it has not seen.</p>
+            <ul><li>Train/test splits and baseline results</li><li>Accuracy and choosing useful metrics</li><li>Overfitting, limitations, and responsible interpretation</li></ul>
+          </article>
+          <article class="module-card">
+            <span class="module-index">04</span>
+            <h3>Hands-On Project</h3>
+            <p>Bring the workflow together in a guided mini project.</p>
+            <ul><li>Prepare and explore a sample dataset</li><li>Train and test a model</li><li>Share the findings and next questions</li></ul>
+          </article>
+        </div>
+        <p class="dm-note" style="text-align:center;margin-top:1.5rem">21, 22 &amp; 23 December 2026 · Daily sessions run from 10:00 AM to 4:00 PM.</p>
+      </div>
+    </section>
+
+    <section class="section focus-section" id="prerequisites">
+      <div class="container">
+        <p class="dm-eyebrow" style="text-align:center">WHO SHOULD ATTEND?</p>
+        <h2 class="section-title">Who should attend this workshop?</h2>
+        <div class="audience-callout">
+          <div class="audience-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></div>
+          <div>
+            <p class="audience-kicker">ELIGIBILITY</p>
+            <h3 class="audience-heading">Open to students in these years</h3>
+            <ul class="year-badges" aria-label="Eligible student years">
+              <li class="year-badge"><strong>2nd</strong><span>Year</span></li>
+              <li class="year-badge"><strong>3rd</strong><span>Year</span></li>
+              <li class="year-badge"><strong>4th</strong><span>Year</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section laptop-rec-section" id="laptop">
+      <div class="container">
+        <div class="laptop-rec-card">
+          <div class="laptop-symbol-stage">
+            <button class="laptop-symbol-button" id="laptop-symbol" type="button" aria-pressed="false" aria-label="Highlight the laptop symbol">
+              <span class="laptop-symbol-tilt"><i class="fa-solid fa-laptop laptop-standard-icon" aria-hidden="true"></i></span>
+            </button>
+          </div>
+          <div class="laptop-card-copy">
+            <h2 class="laptop-card-title">Laptops are Recommended <span class="recommended">(Not Mandatory)</span></h2>
+            <p class="laptop-subtitle">Get the most out of this hands-on workshop</p>
+          </div>
+          <div class="laptop-points">
+            <div class="laptop-point"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Code along during demonstrations</span></div>
+            <div class="laptop-point"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Practice data and machine learning on your own machine</span></div>
+            <div class="laptop-point"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Take your examples and notes home</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section how-to-register-section" id="how-to-register">
+      <div class="container">
+        <div class="dm-register-steps-card">
+          <p class="dm-register-kicker">YOUR NEXT STEP</p>
+          <h2>HOW TO <span>REGISTER</span></h2>
+          <div class="dm-register-steps">
+            <div class="dm-register-step"><span class="dm-register-step-number">01</span><p>Use the registration button below to email Nexus Coding Club</p></div>
+            <div class="dm-register-step"><span class="dm-register-step-number">02</span><p>Include your name, course, and year of study</p></div>
+            <div class="dm-register-step"><span class="dm-register-step-number">03</span><p>Check your email for a reply with workshop details</p></div>
+          </div>
+          <p class="dm-register-note">Your registration is confirmed when the club replies to your email.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dm-guides-section" id="setup-guides">
+      <div class="dm-guides-wrap">
+        <p class="dm-guides-kicker">GET SET UP</p>
+        <h2 class="dm-guides-title">GUIDES TO <span>GET STARTED</span></h2>
+        <div class="dm-guide-grid">
+          <a class="dm-guide-card" href="https://www.python.org/downloads/macos/" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-apple dm-guide-icon" aria-hidden="true"></i>
+            <h3>Laptop Users — macOS</h3>
+            <span class="dm-guide-link">Python Setup Guide <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          <a class="dm-guide-card" href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-cloud dm-guide-icon" aria-hidden="true"></i>
+            <h3>No Laptop? Use Google Colab</h3>
+            <span class="dm-guide-link">Open Colab <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+          <a class="dm-guide-card" href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-windows dm-guide-icon" aria-hidden="true"></i>
+            <h3>Laptop Users — Windows</h3>
+            <span class="dm-guide-link">Python Setup Guide <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dm-faq-section" id="faq">
+      <div class="dm-faq-wrap">
+        <p class="dm-faq-kicker">QUESTIONS, ANSWERED</p>
+        <h2 class="dm-faq-title">FREQUENTLY ASKED <span>QUESTIONS</span></h2>
+        <div class="dm-faq-list">
+          <details class="dm-faq-item"><summary>Who can attend?</summary><p class="dm-faq-answer">The workshop is open to 2nd, 3rd, and 4th year students. It is beginner-friendly and welcomes students from all branches.</p></details>
+          <details class="dm-faq-item"><summary>Do I need prior programming or machine learning knowledge?</summary><p class="dm-faq-answer">No. We introduce the fundamentals and work through the concepts together. Curiosity and a willingness to try are enough.</p></details>
+          <details class="dm-faq-item"><summary>Is the workshop free?</summary><p class="dm-faq-answer">Yes. Entry to the workshop is free.</p></details>
+          <details class="dm-faq-item"><summary>Do I need to bring a laptop?</summary><p class="dm-faq-answer">A laptop is recommended for following the demonstrations and trying the exercises, but it is not mandatory.</p></details>
+          <details class="dm-faq-item"><summary>What if I don’t have a laptop?</summary><p class="dm-faq-answer">Please email Nexus Coding Club before the workshop so the organizers can advise you about device access and available options.</p></details>
+          <details class="dm-faq-item"><summary>Can students from other branches attend?</summary><p class="dm-faq-answer">Yes. Students from all branches are welcome, provided they are in their 2nd, 3rd, or 4th year.</p></details>
+          <details class="dm-faq-item"><summary>Can 2nd, 3rd, or 4th year students attend?</summary><p class="dm-faq-answer">Yes. The workshop is open to students in all three years.</p></details>
+          <details class="dm-faq-item"><summary>How do I confirm my seat?</summary><p class="dm-faq-answer">Send your registration email with your name, course, and year of study. The organizers will reply with confirmation and workshop details.</p></details>
+          <details class="dm-faq-item"><summary>Are seats limited?</summary><p class="dm-faq-answer">Email the organizers to check current availability before registering.</p></details>
+          <details class="dm-faq-item"><summary>Will I receive anything after the workshop?</summary><p class="dm-faq-answer">Any follow-up resources or announcements will be shared by the organizers if available.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section registration-cta" id="register">
+      <div class="container">
+        <div class="dm-register-box">
+          <p class="dm-eyebrow">YOUR FIRST MODEL STARTS HERE</p>
+          <h2>Join the Data &amp; Machine Learning workshop</h2>
+          <p>Register your interest with Nexus Coding Club. We’ll reply by email with the venue and setup details.</p>
+          <a class="cta-button" href="mailto:nexuscodingclub@gmail.com?subject=Data%20and%20Machine%20Learning%20Workshop&body=Hello%20Nexus%20Coding%20Club%2C%0A%0AI%27d%20like%20to%20register%20for%20the%20Data%20and%20Machine%20Learning%20workshop.%0A%0AName%3A%0ACourse%20and%20year%3A%0A%0AThank%20you."><span>REGISTER BY EMAIL</span></a>
+          <p class="dm-note">21–23 December 2026 · 10:00 AM–4:00 PM · Free workshop · Beginner-first</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+    <div id="footer-placeholder"></div>
+  </div>
+  <script src="../../../components/navbar.js"></script>
+  <script src="../../../components/footer.js"></script>
+  <script>
+    (() => {
+      const frame = document.getElementById('constellation-field');
+      const controls = { mode: 'dark', speed: 1, size: 1, gap: 2, length: 1, density: 1, strokeWidth: 1, opacity: 1 };
+      const sourceUrl = new URL('threeui-source/particle-drift.html', window.location.href);
+      const controlScript = `<script data-threeui-controls>(function(){var controls=${JSON.stringify(controls)};window.__SF_CONTROLS=controls;var origin=performance.now();var virtual=0;var last=origin;var performanceNow=performance.now.bind(performance);var dateNow=Date.now.bind(Date);var dateOrigin=dateNow();performance.now=function(){var real=performanceNow();virtual+=(real-last)*(controls.speed||1);last=real;return origin+virtual;};Date.now=function(){return dateOrigin+(performance.now()-origin);};var raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=function(callback){return raf(function(){callback(performance.now());});};function applyVisual(){var opacity=controls.opacity==null?1:controls.opacity;Array.prototype.forEach.call(document.querySelectorAll('[data-threeui-role]'),function(element){element.style.opacity=String(opacity);if(element.getAttribute('data-threeui-role')==='ui'){element.style.transform='scale('+(controls.size==null?1:controls.size)+')';element.style.transformOrigin='center center';}});}window.addEventListener('message',function(event){if(!event.data)return;if(event.data.type==='threeui-controls'){Object.keys(event.data.controls||{}).forEach(function(key){controls[key]=event.data.controls[key];});applyVisual();}if(event.data.type==='threeui-pointer'){window.dispatchEvent(new MouseEvent('mousemove',{clientX:event.data.x,clientY:event.data.y}));}});window.__SF_APPLY_CONTROLS=applyVisual;})();<\/script>`;
+      const focusStyle = `<style data-threeui-focus>html,body{width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#030509!important}body{position:relative!important;display:flex!important;align-items:center!important;justify-content:center!important}body>*{visibility:hidden!important}body[data-threeui-ready]>[data-threeui-role]{visibility:visible!important}[data-threeui-residual]{display:none!important}[data-threeui-role="background"]{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;z-index:0!important;opacity:1!important;pointer-events:none!important}</style>`;
+      const focusScript = `<script data-threeui-focus>(function(){var isolated=false;function isolate(){if(isolated)return;var element=document.querySelector('#particle-canvas');if(!element)return;element.setAttribute('data-threeui-role','background');document.body.appendChild(element);Array.from(document.body.children).forEach(function(child){if(child===element)return;child.setAttribute('data-threeui-residual','');child.setAttribute('aria-hidden','true');if('inert'in child)child.inert=true;});isolated=true;document.body.setAttribute('data-threeui-ready','');if(window.__SF_APPLY_CONTROLS)window.__SF_APPLY_CONTROLS();requestAnimationFrame(function(){window.dispatchEvent(new Event('resize'));});}function scheduleIsolation(){setTimeout(isolate,100);}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scheduleIsolation,{once:true});else scheduleIsolation();window.addEventListener('load',isolate,{once:true});})();<\/script>`;
+      const patchParticleDrift = (source) => source
+        .replace('Array.from({ length: 90 })', 'Array.from({ length: 90 })')
+        .replace('Array.from({ length: 25 })', 'Array.from({ length: 25 })')
+        .replace('length: Math.random() * 100 + 50,', 'length: (Math.random() * 100 + 50) * 1,')
+        .replace('n.y += n.vy; // Slow drift', 'n.y += n.vy * ((window.__SF_CONTROLS&&window.__SF_CONTROLS.speed)||1); // Slow drift')
+        .replace('b.y -= b.speed;', 'b.y -= b.speed * ((window.__SF_CONTROLS&&window.__SF_CONTROLS.speed)||1);')
+        .replace('if(d < 120) {', 'if(d < 120) {')
+        .replace('0.15 * (1 - d/120)', '0.15 * (1 - d/120)')
+        .replace('ctx.lineWidth = 1.5;', 'ctx.lineWidth = 1.5;');
+
+      fetch(sourceUrl).then((response) => {
+        if (!response.ok) throw new Error(`Particle Drift source failed to load (${response.status})`);
+        return response.text();
+      }).then((source) => {
+        let focusedSource = patchParticleDrift(source).replace(/<head([^>]*)>/i, `<head$1>${controlScript}${focusStyle}`);
+        focusedSource = focusedSource.replace(/<\/body>/i, `${focusScript}</body>`);
+        frame.addEventListener('load', () => {
+          window.addEventListener('pointermove', (event) => {
+            frame.contentWindow?.postMessage({ type: 'threeui-pointer', x: event.clientX, y: event.clientY }, '*');
+          }, { passive: true });
+        }, { once: true });
+        frame.srcdoc = focusedSource;
+      }).catch((error) => console.error(error));
+    })();
+
+    const laptopSymbol = document.getElementById('laptop-symbol');
+    laptopSymbol?.addEventListener('click', () => {
+      const isHighlighted = laptopSymbol.classList.toggle('is-highlighted');
+      laptopSymbol.setAttribute('aria-pressed', String(isHighlighted));
+      laptopSymbol.setAttribute('aria-label', isHighlighted ? 'Remove laptop symbol highlight' : 'Highlight the laptop symbol');
+    });
+
+  </script>
+</body>
+
+</html>
