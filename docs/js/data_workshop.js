@@ -1,10 +1,78 @@
-import * as THREE from 'three';
+// Resolve the shared site files from docs/js/ for both a nested preview and the live site.
+const siteRoot = new URL('../', import.meta.url);
+
+async function loadComponent(name) {
+  const placeholder = document.getElementById(`${name}-placeholder`);
+  if (!placeholder) return;
+
+  const response = await fetch(new URL(`components/${name}.html`, siteRoot));
+  if (!response.ok) throw new Error(`${response.status} loading ${response.url}`);
+
+  // Resolve the templates' root-relative links before inserting their images into the page.
+  const template = document.createElement('template');
+  template.innerHTML = await response.text();
+  const component = template.content.querySelector(name === 'navbar' ? 'nav#mainNav' : 'footer');
+  if (!component) throw new Error(`Missing ${name} in ${response.url}`);
+
+  for (const element of component.querySelectorAll('a[href^="/"], img[src^="/"]')) {
+    const attribute = element.hasAttribute('href') ? 'href' : 'src';
+    const path = element.getAttribute(attribute);
+    if (!path.startsWith('//')) element.setAttribute(attribute, new URL(path.slice(1), siteRoot).href);
+  }
+
+  placeholder.replaceWith(component);
+  if (name === 'navbar') initMobileMenu(component);
+  window.dispatchEvent(new CustomEvent(`${name}:loaded`, { detail: { [name]: component } }));
+}
+
+function initMobileMenu(nav) {
+  const toggle = nav.querySelector('#mobile-menu-button');
+  const menu = nav.querySelector('#mobile-menu');
+  const close = nav.querySelector('#close-menu-button');
+  const page = document.querySelector('.dm-page-shell');
+  const desktop = window.matchMedia('(min-width: 1024px)');
+
+  toggle.setAttribute('aria-controls', menu.id);
+  toggle.setAttribute('aria-expanded', 'false');
+  close.setAttribute('aria-label', 'Close main menu');
+  menu.querySelector('#menu-overlay').classList.remove('opacity-0');
+  menu.querySelector('#menu-content').classList.remove('translate-x-full');
+  menu.querySelectorAll('a').forEach(link => link.classList.remove('-translate-x-8', 'opacity-0'));
+
+  function setOpen(open) {
+    menu.classList.toggle('hidden', !open);
+    toggle.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('dm-menu-open', open);
+    page.inert = open;
+    if (open) close.focus();
+    else if (!desktop.matches) toggle.focus();
+  }
+
+  toggle.addEventListener('click', () => setOpen(true));
+  menu.addEventListener('click', event => {
+    if (event.target.closest('#close-menu-button, #menu-overlay, a')) setOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !menu.classList.contains('hidden')) setOpen(false);
+  });
+  desktop.addEventListener('change', () => {
+    if (desktop.matches) setOpen(false);
+  });
+}
+
+for (const name of ['navbar', 'footer']) {
+  loadComponent(name).catch(error => console.error(`Unable to load workshop ${name}.`, error));
+}
 
 (() => {
   const canvas = document.getElementById('constellation-field');
   if (!canvas) return;
 
   const ctx = canvas.getContext('2d');
+  const theme = getComputedStyle(document.documentElement);
+  const mustard = theme.getPropertyValue('--mustard').trim();
+  const teal = theme.getPropertyValue('--teal').trim();
+  const warmWhite = theme.getPropertyValue('--text-white').trim();
   const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%&*()';
   const mouse = { x: -1000, y: -1000 };
   let width = 0;
@@ -48,9 +116,9 @@ import * as THREE from 'three';
       }
 
       const gradient = ctx.createLinearGradient(beam.x, beam.y, beam.x, beam.y + beam.length);
-      const beamColor = beam.x < width / 2 ? '231, 101, 255' : '75, 226, 255';
-      gradient.addColorStop(0, `rgba(${beamColor}, ${beam.opacity})`);
+      gradient.addColorStop(0, beam.x < width / 2 ? mustard : teal);
       gradient.addColorStop(1, 'transparent');
+      ctx.globalAlpha = beam.opacity;
       ctx.strokeStyle = gradient;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -63,6 +131,7 @@ import * as THREE from 'three';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineWidth = 0.5;
+    ctx.strokeStyle = teal;
 
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
@@ -70,7 +139,7 @@ import * as THREE from 'three';
         const second = nodes[j];
         const distance = Math.hypot(first.x - second.x, first.y - second.y);
         if (distance < 120) {
-          ctx.strokeStyle = `rgba(117, 145, 208, ${0.16 * (1 - distance / 120)})`;
+          ctx.globalAlpha = 0.16 * (1 - distance / 120);
           ctx.beginPath();
           ctx.moveTo(first.x, first.y);
           ctx.lineTo(second.x, second.y);
@@ -87,23 +156,24 @@ import * as THREE from 'three';
       }
 
       const distance = Math.hypot(mouse.x - node.x, mouse.y - node.y);
+      const accent = node.x < width / 2 ? mustard : teal;
       if (distance < 180 || Math.random() > 0.98) {
         node.char = chars[Math.floor(Math.random() * chars.length)];
       }
       if (distance < 180) {
-        const glowColor = node.x < width / 2 ? '231, 101, 255' : '75, 226, 255';
-        ctx.strokeStyle = `rgba(${glowColor}, ${0.58 * (1 - distance / 180)})`;
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.58 * (1 - distance / 180);
         ctx.beginPath();
         ctx.moveTo(node.x, node.y);
         ctx.lineTo(mouse.x, mouse.y);
         ctx.stroke();
       }
 
-      ctx.fillStyle = distance < 180
-        ? (node.x < width / 2 ? '#ed78ff' : '#70eaff')
-        : 'rgba(143, 160, 202, 0.42)';
+      ctx.fillStyle = distance < 180 ? accent : warmWhite;
+      ctx.globalAlpha = distance < 180 ? 1 : 0.21;
       ctx.fillText(node.char, node.x, node.y);
     });
+    ctx.globalAlpha = 1;
 
     animationFrame = window.requestAnimationFrame(draw);
   }
@@ -122,234 +192,144 @@ import * as THREE from 'three';
   draw();
 })();
 
-function initBrainScene() {
+async function initBrainScene() {
   const canvas = document.getElementById('brain-3d');
-  if (!canvas || !window.WebGLRenderingContext) return;
+  const artwork = document.getElementById('brain-artwork');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!canvas || !artwork || motion.matches || !window.WebGL2RenderingContext) return;
 
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-  } catch (error) {
-    console.warn('The 3D workshop brain could not start.', error);
-    return;
-  }
+  // Keep the original image visible underneath the model, even if WebGL fails.
+  const [THREE] = await Promise.all([import('three'), artwork.decode()]);
+  const texture = new THREE.Texture(artwork);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
 
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-3, 3, 3, -3, 0.1, 50);
-  camera.position.set(0, 0, 12);
+  const camera = new THREE.OrthographicCamera(-256, 256, 256, -256, 1, 1200);
+  camera.position.z = 600;
+
   const brain = new THREE.Group();
+  const centreX = artwork.naturalWidth / 2;
+  const centreY = 611;
+  brain.position.y = artwork.naturalHeight / 2 - centreY;
   scene.add(brain);
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-  renderer.setClearColor(0x000000, 0);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
+  // Trace one silhouette in JPEG pixels, measuring x from the centre seam.
+  const outline = new THREE.Shape();
+  outline.moveTo(5, 429);
+  outline.bezierCurveTo(5, 384, 64, 376, 79, 415);
+  outline.bezierCurveTo(106, 414, 121, 436, 119, 463);
+  outline.bezierCurveTo(136, 468, 145, 481, 146, 498);
+  outline.bezierCurveTo(171, 505, 182, 531, 170, 556);
+  outline.bezierCurveTo(188, 571, 199, 607, 184, 627);
+  outline.bezierCurveTo(204, 663, 197, 725, 161, 734);
+  outline.bezierCurveTo(161, 764, 139, 785, 106, 786);
+  outline.bezierCurveTo(91, 846, 5, 848, 5, 790);
+  outline.closePath();
+  const rim = outline.getSpacedPoints(192);
+  rim.pop(); // The last point repeats the first.
 
-  scene.add(new THREE.AmbientLight(0xa8c8ff, 1.05));
-  const pinkLight = new THREE.PointLight(0xe44dff, 46, 9);
-  pinkLight.position.set(-3.2, 1.6, 4.5);
-  scene.add(pinkLight);
-  const cyanLight = new THREE.PointLight(0x39dfff, 48, 9);
-  cyanLight.position.set(3.2, 1.2, 4.5);
-  scene.add(cyanLight);
-  const rimLight = new THREE.DirectionalLight(0xc5d9ff, 1.4);
-  rimLight.position.set(0, 4, -3);
-  scene.add(rimLight);
-
-  const routes = [
-    [[.12,1.88],[.42,1.88],[.42,1.55],[.72,1.55],[.72,1.18],[1.02,1.18],[1.02,.84],[1.37,.84]],
-    [[.12,1.55],[.25,1.55],[.25,1.24],[.52,1.24],[.52,.93],[.88,.93],[.88,.57],[1.42,.57]],
-    [[.14,1.1],[.38,1.1],[.38,.78],[.64,.78],[.64,.48],[1.1,.48],[1.1,.18],[1.45,.18]],
-    [[.12,.68],[.32,.68],[.32,.4],[.72,.4],[.72,.08],[1.27,.08],[1.27,-.18],[1.48,-.18]],
-    [[.12,.22],[.4,.22],[.4,-.05],[.86,-.05],[.86,-.34],[1.4,-.34]],
-    [[.12,-.22],[.3,-.22],[.3,-.5],[.65,-.5],[.65,-.82],[1.12,-.82],[1.12,-1.1],[1.39,-1.1]],
-    [[.12,-.62],[.43,-.62],[.43,-.9],[.78,-.9],[.78,-1.22],[1.22,-1.22],[1.22,-1.48]],
-    [[.16,-1.05],[.35,-1.05],[.35,-1.32],[.68,-1.32],[.68,-1.6],[1.02,-1.6]],
-    [[.18,-1.48],[.43,-1.48],[.43,-1.73],[.75,-1.73]],
-    [[.49,2.06],[.49,1.82],[.82,1.82],[.82,1.53],[1.15,1.53]],
-    [[.97,1.23],[1.18,1.23],[1.18,1.02],[1.42,1.02]],
-    [[.72,-.35],[.72,-.65],[.94,-.65],[.94,-.93]],
-    [[.56,.57],[.56,.32],[.39,.32],[.39,.06]],
-    [[1.03,-1.3],[.88,-1.3],[.88,-1.48],[.72,-1.48]]
-  ];
-  const nodePositions = [
-    [.42,1.55],[.72,1.18],[1.02,.84],[.52,.93],[.88,.57],[.64,.48],[1.1,.18],
-    [.72,.08],[1.27,-.18],[.86,-.34],[.65,-.82],[1.12,-1.1],[.78,-1.22],[.68,-1.6],[.49,1.82],[1.18,1.02],
-    [.39,.06],[.94,-.93],[.43,-1.73]
+  // Each ring follows the outline, from the back through a bevel to the domed face.
+  // Values are radius as a fraction of the outline, depth in pixels, and brightness.
+  const rings = [
+    [0, -66, .25], [.92, -51, .3], [1, -34, .5], [1, 32, .72],
+    [.99, 42, 1], [.96, 50, 1], [.91, 57, 1], [.84, 64, 1],
+    [.74, 71, 1], [.62, 76, 1], [.48, 80, 1], [.32, 83, 1],
+    [.16, 85, 1], [0, 86, 1]
   ];
 
-  function makeHalf(color, side) {
-    const shape = new THREE.Shape();
-    shape.moveTo(0, 2.05);
-    shape.bezierCurveTo(.28, 2.34, .62, 2.34, .79, 2.08);
-    shape.bezierCurveTo(1.02, 2.05, 1.13, 1.82, 1.03, 1.61);
-    shape.bezierCurveTo(1.43, 1.66, 1.64, 1.38, 1.46, 1.11);
-    shape.bezierCurveTo(1.82, 1.02, 1.92, .7, 1.65, .43);
-    shape.bezierCurveTo(1.95, .22, 1.82, -.14, 1.53, -.32);
-    shape.bezierCurveTo(1.84, -.64, 1.64, -.99, 1.32, -1.08);
-    shape.bezierCurveTo(1.54, -1.43, 1.36, -1.8, .98, -1.76);
-    shape.bezierCurveTo(.83, -2.1, .48, -2.33, .2, -2.12);
-    shape.bezierCurveTo(.1, -2.04, .04, -2.06, 0, -2.1);
-    shape.lineTo(0, 2.05);
+  const surface = new THREE.MeshPhongMaterial({
+    map: texture, vertexColors: true, specular: 0x202020, shininess: 45
+  });
 
-    const geometry = new THREE.ExtrudeGeometry(shape, {
-      depth: .48,
-      steps: 1,
-      bevelEnabled: true,
-      bevelSegments: 6,
-      bevelThickness: .14,
-      bevelSize: .11,
-      curveSegments: 12
-    });
+  function addHemisphere(side) {
+    const positions = [];
+    const uvs = [];
+    const colors = [];
+    const indices = [];
+    const count = rim.length;
+    for (const [radius, depth, shade] of rings) {
+      const start = positions.length / 3;
+      rim.forEach((point, i) => {
+        // Project the JPEG straight onto the curved surface so the circuitry lines
+        // up with the stationary artwork when viewed head on.
+        const x = 75 + (point.x - 75) * radius;
+        const y = (centreY - point.y) * radius;
+        positions.push(x, y, depth);
+        uvs.push((centreX + side * x) / artwork.naturalWidth, 1 - (centreY - y) / artwork.naturalHeight);
+        colors.push(shade, shade, shade);
+
+        if (!start) return;
+        const a = start + i;
+        const b = start + (i + 1) % count;
+        indices.push(a, b, a - count, b, b - count, a - count);
+      });
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geometry.setIndex(indices);
     geometry.computeVertexNormals();
-    const material = new THREE.MeshPhysicalMaterial({
-      color,
-      metalness: .42,
-      roughness: .3,
-      clearcoat: .9,
-      clearcoatRoughness: .2,
-      emissive: color,
-      emissiveIntensity: .16
-    });
-    const half = new THREE.Group();
-    half.position.x = side * .085;
+    const half = new THREE.Mesh(geometry, surface);
     half.scale.x = side;
-    half.add(new THREE.Mesh(geometry, material));
-
-    const traceMaterial = new THREE.MeshBasicMaterial({ color, toneMapped: false });
-    const glowMaterial = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false });
-    const zOnSurface = (x, y) => .66 - .07 * (x / 1.8) ** 2 - .045 * (y / 2.3) ** 2;
-    const routeGroup = new THREE.Group();
-    routeGroup.position.z = .02;
-    routes.forEach((route, index) => {
-      const points = route.map(([x, y]) => new THREE.Vector3(x, y, zOnSurface(x, y)));
-      const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(18, points.length * 7), .012, 5, false), traceMaterial);
-      routeGroup.add(tube);
-      if (index % 2 === 0) {
-        const glow = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(18, points.length * 7), .032, 5, false), glowMaterial);
-        routeGroup.add(glow);
-      }
-    });
-    half.add(routeGroup);
-
-    const nodeGeometry = new THREE.SphereGeometry(.035, 12, 10);
-    const nodeGlowGeometry = new THREE.SphereGeometry(.078, 12, 10);
-    nodePositions.forEach(([x, y], index) => {
-      const z = zOnSurface(x, y) + .045;
-      const node = new THREE.Mesh(nodeGeometry, new THREE.MeshBasicMaterial({ color: index % 3 === 0 ? 0xffffff : color, toneMapped: false }));
-      node.position.set(x, y, z);
-      half.add(node);
-      if (index % 2 === 0) {
-        const aura = new THREE.Mesh(nodeGlowGeometry, glowMaterial);
-        aura.position.copy(node.position);
-        half.add(aura);
-      }
-    });
-
-    [[.58,1.43,.2,.16],[1.15,.05,.22,.16],[.56,-1.02,.2,.15],[.94,-1.54,.17,.13]].forEach(([x,y,w,h], index) => {
-      const outline = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, .035)),
-        new THREE.LineBasicMaterial({ color, transparent: true, opacity: .9, toneMapped: false })
-      );
-      outline.position.set(x, y, zOnSurface(x,y) + .055);
-      half.add(outline);
-      const pins = new THREE.Mesh(new THREE.BoxGeometry(.025, h * .58, .018), traceMaterial);
-      pins.position.set(x + (index % 2 ? -.045 : .045), y, zOnSurface(x,y) + .078);
-      half.add(pins);
-    });
-
     brain.add(half);
   }
 
-  makeHalf(0xd94df5, -1);
-  makeHalf(0x43dff7, 1);
+  addHemisphere(-1);
+  addHemisphere(1);
+  scene.add(new THREE.AmbientLight(0xffffff, Math.PI * .82));
+  const light = new THREE.DirectionalLight(0xffffff, .7);
+  light.position.set(-.6, .9, 1.5);
+  scene.add(light);
 
-  const seam = new THREE.Mesh(
-    new THREE.CylinderGeometry(.018, .018, 4.12, 12),
-    new THREE.MeshBasicMaterial({ color: 0xd5faff, toneMapped: false })
-  );
-  seam.position.set(0, -.02, .72);
-  brain.add(seam);
-
-  const waveMaterialPink = new THREE.LineBasicMaterial({ color: 0xb84ce2, transparent: true, opacity: .34, toneMapped: false });
-  const waveMaterialCyan = new THREE.LineBasicMaterial({ color: 0x39a9e8, transparent: true, opacity: .3, toneMapped: false });
-  for (let row = 0; row < 5; row++) {
-    const points = [];
-    for (let step = 0; step <= 100; step++) {
-      const x = -4.4 + step * .088;
-      const y = -2.35 + row * .18 + Math.sin(x * 1.3 + row * .55) * .16;
-      points.push(new THREE.Vector3(x, y, -1.05 - row * .025));
-    }
-    const wave = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), row % 2 ? waveMaterialCyan : waveMaterialPink);
-    scene.add(wave);
-  }
-
-  const sparkleCount = 150;
-  const sparklePositions = new Float32Array(sparkleCount * 3);
-  const sparkleColors = new Float32Array(sparkleCount * 3);
-  for (let index = 0; index < sparkleCount; index++) {
-    const x = (Math.random() - .5) * 8.5;
-    const y = (Math.random() - .5) * 5.2;
-    sparklePositions[index * 3] = x;
-    sparklePositions[index * 3 + 1] = y;
-    sparklePositions[index * 3 + 2] = -1 + Math.random() * .5;
-    const color = new THREE.Color(x < 0 ? 0xe45cff : 0x55dfff);
-    sparkleColors[index * 3] = color.r;
-    sparkleColors[index * 3 + 1] = color.g;
-    sparkleColors[index * 3 + 2] = color.b;
-  }
-  const sparkleGeometry = new THREE.BufferGeometry();
-  sparkleGeometry.setAttribute('position', new THREE.BufferAttribute(sparklePositions, 3));
-  sparkleGeometry.setAttribute('color', new THREE.BufferAttribute(sparkleColors, 3));
-  const sparkles = new THREE.Points(sparkleGeometry, new THREE.PointsMaterial({ size: .025, vertexColors: true, transparent: true, opacity: .68, sizeAttenuation: true, toneMapped: false }));
-  scene.add(sparkles);
-
-  let targetY = 0;
-  let targetX = 0;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const resize = () => {
-    const bounds = canvas.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    const aspect = bounds.width / bounds.height;
-    const viewHeight = Math.max(5.25, 3.9 / aspect);
-    camera.left = -viewHeight * aspect / 2;
-    camera.right = viewHeight * aspect / 2;
-    camera.top = viewHeight / 2;
-    camera.bottom = -viewHeight / 2;
-    camera.updateProjectionMatrix();
-    renderer.setSize(bounds.width, bounds.height, false);
-  };
-  const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(canvas);
-  window.addEventListener('resize', resize, { passive: true });
-  window.addEventListener('pointermove', (event) => {
-    if (reduceMotion) return;
-    const bounds = canvas.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) return;
-    targetY = ((event.clientX - bounds.left) / bounds.width - .5) * .3;
-    targetX = ((event.clientY - bounds.top) / bounds.height - .5) * .12;
-  }, { passive: true });
-
-  const clock = new THREE.Clock();
-  let frameId;
-  function render() {
-    if (document.hidden) return;
-    const time = clock.getElapsedTime();
-    brain.rotation.y += ((reduceMotion ? 0 : Math.sin(time * .42) * .16) + targetY - brain.rotation.y) * .035;
-    brain.rotation.x += ((reduceMotion ? 0 : Math.sin(time * .31) * .035) + targetX - brain.rotation.x) * .035;
-    brain.position.y = reduceMotion ? 0 : Math.sin(time * .7) * .07;
-    sparkles.rotation.z = reduceMotion ? 0 : Math.sin(time * .12) * .025;
-    renderer.render(scene, camera);
-    frameId = window.requestAnimationFrame(render);
+  function resize() {
+    const size = Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2));
+    if (size && size !== canvas.width) renderer.setSize(size, size, false);
   }
   resize();
-  render();
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) window.cancelAnimationFrame(frameId);
-    else render();
+  new ResizeObserver(resize).observe(canvas);
+
+  let targetX = 0;
+  let targetY = 0;
+  const hero = canvas.closest('.dm-hero');
+  hero.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'touch' || motion.matches) return;
+    const bounds = canvas.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - .5;
+    const y = (event.clientY - bounds.top) / bounds.height - .5;
+    targetX = THREE.MathUtils.clamp(y, -.5, .5) * .16;
+    targetY = THREE.MathUtils.clamp(x, -.5, .5) * .32;
+  }, { passive: true });
+  hero.addEventListener('pointerleave', () => {
+    targetX = targetY = 0;
   });
+
+  let visible = false;
+  let frame;
+  function render(now) {
+    const time = now / 1000;
+    brain.rotation.y += (Math.sin(time * .62) * .14 + targetY - brain.rotation.y) * .055;
+    brain.rotation.x += (Math.sin(time * .47) * .05 + targetX - brain.rotation.x) * .055;
+    renderer.render(scene, camera);
+    frame = requestAnimationFrame(render);
+  }
+
+  function updateAnimation() {
+    cancelAnimationFrame(frame);
+    canvas.style.visibility = motion.matches ? 'hidden' : 'visible';
+    if (visible && !motion.matches && !document.hidden) frame = requestAnimationFrame(render);
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updateAnimation();
+  }).observe(canvas);
+  motion.addEventListener('change', updateAnimation);
+  document.addEventListener('visibilitychange', updateAnimation);
 }
 
-initBrainScene();
+initBrainScene().catch((error) => {
+  console.warn('Showing the original workshop artwork without 3D motion.', error);
+});
